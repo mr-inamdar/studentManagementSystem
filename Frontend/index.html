@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem("color-scheme"); } catch (e) {}
+      var scheme = stored === "light" || stored === "dark" ? stored : "light dark";
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) { meta.content = scheme; }
+      var isDark = scheme === "dark" || (scheme === "light dark" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    })();
+  </script>
+  <meta name="theme-color" content="#d6ef8a">
+  <title>Student Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="main">
+    <aside class="vanue">
+      <a class="venue-logo" href="#" aria-label="Campus home">
+        <span class="logo-mark"><i class="bi bi-mortarboard-fill"></i></span>
+        <span><strong>CAMPUS</strong><small>STUDENT PORTAL</small></span>
+      </a>
+
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="venue-buttons-top" aria-label="Main navigation">
+        <button class="nav-button active" data-view="dashboard"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></button>
+        <button class="nav-button" data-view="students"><i class="bi bi-people"></i><span>All Students</span><span class="nav-count" id="sidebarStudentCount">8</span></button>
+        <button class="nav-button" id="openAddStudent"><i class="bi bi-person-plus"></i><span>Add Student</span></button>
+        <button class="nav-button" data-view="courses"><i class="bi bi-mortarboard"></i><span>Courses / Departments</span></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-label">PREFERENCES</div>
+        <button class="nav-button" data-view="settings"><i class="bi bi-gear"></i><span>Settings</span></button>
+        <button type="button" class="theme-switch" id="themeToggle" aria-pressed="false" aria-label="Toggle color theme">
+          <span><i class="bi bi-moon-stars"></i> Dark mode</span>
+          <span class="switch-track"><span class="switch-knob"></span></span>
+        </button>
+        <div class="sidebar-user">
+          <div class="avatar avatar-admin">AD</div>
+          <div><strong>Admin User</strong><small>Administrator</small></div>
+          <i class="bi bi-three-dots"></i>
+        </div>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="pageEyebrow">OVERVIEW</p>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p class="subheading" id="pageSubtitle">Welcome back! Here's what's happening at your campus.</p>
+        </div>
+        <div class="topbar-actions">
+          <label class="year-select"><span>Academic year</span>
+            <select id="academicYear" aria-label="Academic year">
+              <option>2026–27</option><option>2025–26</option><option>2024–25</option><option>2023–24</option>
+            </select>
+          </label>
+          <button type="button" class="icon-button mobile-theme-toggle" id="mobileThemeToggle" aria-pressed="false" aria-label="Toggle color theme"><i class="bi bi-moon-stars"></i></button>
+          <button type="button" class="icon-button notification-button" aria-label="Notifications"><i class="bi bi-bell"></i><span></span></button>
+        </div>
+      </header>
+
+      <section class="stats-grid" aria-label="Student statistics">
+        <article class="stat-card stat-primary">
+          <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+          <div><p>Total students</p><strong id="totalStudents">8</strong><small><i class="bi bi-arrow-up-right"></i> Active student records</small></div>
+          <i class="bi bi-people stat-watermark"></i>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon soft-purple"><i class="bi bi-person-check-fill"></i></div>
+          <div><p>Active students</p><strong id="activeStudents">7</strong><small>Currently enrolled</small></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon soft-orange"><i class="bi bi-book-half"></i></div>
+          <div><p>Courses</p><strong id="totalCourses">4</strong><small>Across departments</small></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon soft-blue"><i class="bi bi-person-plus-fill"></i></div>
+          <div><p>New this month</p><strong id="newStudents">2</strong><small>Recently registered</small></div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel students-panel" id="studentsPanel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">STUDENT DIRECTORY</p><h2 id="directoryTitle">Recently added students</h2></div>
+            <button class="text-button" id="viewAllStudents">View all <i class="bi bi-arrow-up-right"></i></button>
+          </div>
+          <div class="table-toolbar">
+            <label class="search-box"><i class="bi bi-search"></i><input id="studentSearch" type="search" placeholder="Search by name, ID or course..." aria-label="Search students"></label>
+            <select class="filter-select" id="courseFilter" aria-label="Filter by course"><option value="all">All courses</option></select>
+            <button class="outline-button" id="filterStatus"><i class="bi bi-sliders"></i> <span>All status</span></button>
+            <button class="add-button" id="addStudentButton"><i class="bi bi-plus-lg"></i> Add student</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>STUDENT</th><th>STUDENT ID</th><th>COURSE</th><th>YEAR</th><th>STATUS</th><th class="actions-heading">ACTION</th></tr></thead>
+              <tbody id="studentTableBody"></tbody>
+            </table>
+            <div class="empty-state" id="emptyState" hidden><i class="bi bi-people"></i><strong>No students found</strong><span>Try changing your search or add a new student.</span></div>
+          </div>
+          <div class="table-footer"><span id="tableSummary">Showing 8 students</span><div class="pagination"><button disabled aria-label="Previous page"><i class="bi bi-chevron-left"></i></button><button class="page-current">1</button><button disabled aria-label="Next page"><i class="bi bi-chevron-right"></i></button></div></div>
+        </article>
+
+        <aside class="right-column">
+          <article class="panel course-panel">
+            <div class="panel-heading"><div><p class="eyebrow">ACADEMICS</p><h2>Course distribution</h2></div><button class="more-button" aria-label="More options"><i class="bi bi-three-dots"></i></button></div>
+            <div class="course-list" id="courseDistribution"></div>
+            <button class="panel-link" data-view="courses">View departments <i class="bi bi-arrow-right"></i></button>
+          </article>
+          <article class="panel activity-panel">
+            <div class="panel-heading"><div><p class="eyebrow">LATEST UPDATES</p><h2>Recent activity</h2></div><i class="bi bi-clock-history muted-icon"></i></div>
+            <div class="activity-list" id="activityList">
+              <div class="activity-item"><span class="activity-dot green"></span><div><strong>Welcome to Campus</strong><p>Your student portal is ready to use.</p><small>Just now</small></div></div>
+              <div class="activity-item"><span class="activity-dot purple"></span><div><strong>Manage student records</strong><p>Add, update or remove student details.</p><small>Today</small></div></div>
+            </div>
+          </article>
+          <article class="help-card">
+            <div class="help-icon"><i class="bi bi-lightbulb"></i></div>
+            <div><strong>Quick tip</strong><p>Keep student information up to date for accurate records.</p></div>
+          </article>
+        </aside>
+      </section>
+
+      <section class="panel secondary-panel" id="secondaryPanel">
+        <div class="panel-heading"><div><p class="eyebrow">CAMPUS SNAPSHOT</p><h2>Student management made simple</h2></div><span class="live-tag" id="connectionStatus"><span></span> Local data</span></div>
+        <div class="snapshot-grid">
+          <div><i class="bi bi-person-lines-fill"></i><strong>Student profiles</strong><span>Store contact and enrollment details in one place.</span></div>
+          <div><i class="bi bi-pencil-square"></i><strong>Easy updates</strong><span>Edit student information whenever it changes.</span></div>
+          <div><i class="bi bi-shield-check"></i><strong>Organized records</strong><span>Search, filter and manage your student directory.</span></div>
+        </div>
+      </section>
+      <footer class="footer"><span>© 2026 Campus Student Portal</span><span>Student Management System <i class="bi bi-heart-fill"></i></span></footer>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="studentModal" hidden>
+    <section class="student-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-heading"><div><p class="eyebrow">STUDENT RECORD</p><h2 id="modalTitle">Add new student</h2><p>Enter the student's details below.</p></div><button class="icon-button" id="closeModal" aria-label="Close"><i class="bi bi-x-lg"></i></button></div>
+      <form id="studentForm">
+        <input type="hidden" id="editStudentId">
+        <div class="form-grid">
+          <label class="form-field full-field">Full name <span>*</span><input id="studentName" required maxlength="100" placeholder="e.g. Aisha Patel"></label>
+          <label class="form-field">Student ID <span>*</span><input id="studentId" required maxlength="20" placeholder="e.g. STU26009"></label>
+          <label class="form-field">Email address <span>*</span><input id="studentEmail" type="email" required maxlength="100" placeholder="name@example.com"></label>
+          <label class="form-field">Course <span>*</span><select id="studentCourse" required><option value="">Select course</option><option>BCA</option><option>BBA</option><option>B.Sc. Computer Science</option><option>B.Com</option></select></label>
+          <label class="form-field">Academic year <span>*</span><select id="studentYear" required><option value="">Select year</option><option>First Year</option><option>Second Year</option><option>Third Year</option><option>Fourth Year</option></select></label>
+          <label class="form-field">Semester<select id="studentSemester"><option value="">Select semester</option><option value="1">Semester 1</option><option value="2">Semester 2</option><option value="3">Semester 3</option><option value="4">Semester 4</option><option value="5">Semester 5</option><option value="6">Semester 6</option><option value="7">Semester 7</option><option value="8">Semester 8</option></select></label>
+          <label class="form-field">Gender<select id="studentGender"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></label>
+          <label class="form-field">Date of birth<input id="studentDob" type="date"></label>
+          <label class="form-field">Phone number<input id="studentPhone" type="tel" maxlength="20" placeholder="+91 98765 43210"></label>
+          <label class="form-field full-field">Status<select id="studentStatus"><option>Active</option><option>Pending</option><option>Inactive</option></select></label>
+        </div>
+        <div class="form-error" id="formError" role="alert"></div>
+        <div class="modal-actions"><button type="button" class="outline-button" id="cancelModal">Cancel</button><button type="submit" class="add-button"><i class="bi bi-check2"></i> <span id="saveButtonText">Save student</span></button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="viewStudentModal" hidden>
+    <section class="student-modal details-modal" role="dialog" aria-modal="true" aria-labelledby="viewModalTitle">
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">STUDENT DETAILS</p>
+          <h2 id="viewModalTitle">Student profile</h2>
+          <p id="viewModalSubtitle">Complete academic and contact record.</p>
+        </div>
+        <button class="icon-button" id="closeViewModal" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="details-banner">
+        <span class="student-avatar details-avatar" id="viewAvatar">AS</span>
+        <div class="details-summary">
+          <strong id="viewName">Student Name</strong>
+          <small id="viewRollNo">STU26001</small>
+        </div>
+        <span class="status-pill status-active" id="viewStatusPill">Active</span>
+      </div>
+      <dl class="details-grid" id="viewDetailsGrid"></dl>
+      <div class="modal-actions">
+        <button type="button" class="outline-button" id="closeViewModalBtn">Close</button>
+        <button type="button" class="add-button" id="editFromViewBtn"><i class="bi bi-pencil"></i> Edit record</button>
+      </div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"><i class="bi bi-check-circle-fill"></i><span id="toastMessage">Student saved successfully</span></div>
+  <script src="app.js"></script>
+</body>
+</html>
